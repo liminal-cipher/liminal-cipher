@@ -20,15 +20,13 @@ Six months. Three team projects. An unhealthy number of Azure deployments.
 
 *When more data wasn't the answer.*
 
-A content moderation service that evaluates text and images when a comment is submitted, then chooses **normal publishing, a nudge, or a block** based on risk.
+A content moderation service that evaluates text and images, then chooses **normal publishing, a nudge, or a block** based on risk.
 
-I served as **Team Lead and Dev Lead**. My main implementation was the **Decision Engine**, which combines text and image risk signals into the final service decision. I also worked jointly on the FastAPI backend and pseudo-labelling pipeline, helped design the TF-IDF and classical ML approach, and interpreted the results of the KcELECTRA controlled experiments.
+As **Team Lead and Dev Lead**, I built the **Decision Engine** combining text and image risk signals. I also contributed to the FastAPI backend, pseudo-labelling pipeline, and classical ML approach.
 
-Those experiments became one of the most useful parts of the project. With the same human test set, KcELECTRA trained on 6,316 examples labelled by humans reached **0.739 hate F1**. Adding all 371,459 pseudo-labelled examples reduced it to **0.589**, while a 1:1 condition with 6,316 pseudo-labelled examples reached **0.701**.
+On the same human test set, KcELECTRA trained on 6,316 human-labelled examples reached **0.739 hate F1**; adding all 371,459 pseudo-labelled examples reduced it to **0.589**. The controlled experiments suggested that label quality and noise were likely bottlenecks under those conditions.
 
-The results suggested that pseudo-label quality and noise were likely bottlenecks under these conditions, rather than evidence that simply adding more data would help.
-
-For the actual service, we deployed **TF-IDF + ComplementNB**. KcELECTRA performed better offline, but the service had to run on Azure App Service without a GPU and within a short project schedule. The final choice balanced accuracy, latency, infrastructure, and implementation time.
+We deployed **TF-IDF + ComplementNB**, balancing accuracy, latency, and delivery time on Azure App Service without a GPU, despite KcELECTRA's stronger offline performance.
 
 `Python` `FastAPI` `scikit-learn` `TF-IDF` `Azure`
 
@@ -36,19 +34,13 @@ For the actual service, we deployed **TF-IDF + ComplementNB**. KcELECTRA perform
 
 *Some of the best AI decisions were Python rules.*
 
-An AI moving assistant that provides **personalised guidance** for Korean moving procedures using statutes and public agency information.
+An AI moving assistant offering **personalised guidance** for Korean moving procedures using statutes and public agency information.
 
-I led the team and designed the system architecture and RAG pipeline. I designed and built **three separate Azure AI Search indexes** for laws, administrative guides, and structured mappings, then implemented the parallel hybrid search layer that queried them.
-
-A principle that came out of this project was simple:
+I led the team, designed the architecture and RAG pipeline, and built **three Azure AI Search indexes** with parallel hybrid search. The design combined LLM-assisted retrieval and structuring with deterministic Python logic for deadlines and required items.
 
 > **Use LLMs where flexibility helps. Keep deterministic logic where correctness matters.**
 
-The checklist pipeline initially used LLM query planning, hybrid search, and LLM checklist structuring, followed by deterministic Python post-processing for structured conditions and required items. Legal deadlines were calculated in Python, and regional contact information came from static mappings.
-
-In the **30-query benchmark on 20 April 2026**, that pipeline reached **96.9% mean recall with 0 predefined must-not violations**. Citation coverage and deadline accuracy were separate metrics and were not perfect. A later optimisation bypassed LLM calls and search when users supplied no free text, while retaining the LLM path for free-text requests.
-
-The registry document feature followed the same idea. Extraction, judgement, and explanation were separated, and the final risk judgement was handled with Python rules rather than delegated to the LLM.
+The **30-query benchmark on 20 April 2026** reached **96.9% mean recall with 0 predefined must-not violations**. Citation coverage and deadline accuracy were separate metrics and remained imperfect. A later optimisation bypassed LLM calls and search for requests without free text.
 
 `Python` `FastAPI` `Azure OpenAI` `Azure AI Search` `Document Intelligence` `RAG`
 
@@ -56,19 +48,11 @@ The registry document feature followed the same idea. Extraction, judgement, and
 
 *The model finished. The engineering didn't.*
 
-A 3D spatial learning service built around **GraphRAG**. It turns uploaded study materials into a mind palace viewed in first person and uses the resulting knowledge structure for search and learning interactions.
+A 3D spatial learning service that turns study materials into a first-person mind palace using **GraphRAG**.
 
-My main focus was the backend system. I built the **GraphRAG backend and live orchestrator** connecting:
+I built the **GraphRAG backend and live orchestrator** connecting upload, preprocessing, indexing, Palace generation, and RAG serving. Long-running indexing used persistent job state in **Cosmos DB**, artefacts in **Blob Storage**, and separate subprocesses for heavy stages, with job state surviving application restarts.
 
-**upload → preprocessing → indexing → Palace generation → RAG serving**
-
-GraphRAG indexing can take minutes, so I treated it as a stateful job rather than a normal API request. Job state was persisted in **Azure Cosmos DB**, while generated artefacts were stored in **Azure Blob Storage**. Heavy stages ran in separate subprocesses, which kept expensive indexing work isolated from the main server process. Persisted job state also survived application restarts.
-
-I ran GraphRAG indexing experiments and model sweeps, added token and USD cost tracking across the pipeline, worked on RAG quality improvements, and maintained reproducible golden snapshots.
-
-The final Korean history golden snapshot contained **357 entities**, and cached golden builds were verified to reproduce exactly at the byte level.
-
-This project changed how I think about AI systems. Once a model becomes part of a product with multiple stages, state, latency, reproducibility, failure handling, and cost become part of the engineering problem too.
+I also ran indexing experiments and model sweeps, added token and cost tracking, and maintained reproducible golden snapshots. The final Korean history snapshot contained **357 entities**, with cached builds verified to reproduce exactly at the byte level.
 
 `Python` `FastAPI` `Microsoft GraphRAG` `Azure OpenAI` `Cosmos DB` `Blob Storage` `LLMOps`
 
@@ -78,13 +62,11 @@ This project changed how I think about AI systems. Once a model becomes part of 
 
 *A newsletter for an audience of one: me.*
 
-A personal AI news pipeline that sends **two news items and one paper every morning**.
+A personal AI news pipeline sending **two news items and one paper every morning**. Each item takes one reader through three lenses: **Everyone**, **Developers**, and **Researchers**, from plain context to implementation details and research questions.
 
-Each item is explained through three lenses: **Everyone**, **Developers**, and **Researchers**. They are not separate audiences. The idea is for one reader to move through them in order, starting with plain context, then implementation details, then open research questions.
+It runs on **GitHub Actions**, uses Gemini for selection and interpretation, and checks output constraints with deterministic rules, regenerating an interpretation once if needed. Delivered digests are saved as Markdown.
 
-The pipeline runs on **GitHub Actions**, uses Gemini for selection and interpretation, checks output constraints with deterministic rules, and automatically regenerates an interpretation once if it violates them. Delivered digests are committed back to the repository as Markdown.
-
-A weekly **Concept Radar** now looks for reusable technical terms in a 14-day Hacker News sample, the current GeekNews feed, and delivered digests. It nominates candidates, fetches their source articles, then uses a second pass to discard unsupported terms and explain those that remain. Previously delivered terms are suppressed for 90 days, and the results describe the sampled sources rather than claiming industry-wide trends.
+A weekly **Concept Radar** identifies reusable technical terms from sampled news sources and delivered digests, checks supporting articles, and suppresses recently delivered terms. Its findings describe those sampled sources, not industry-wide trends.
 
 `Python` `Gemini API` `GitHub Actions` `Prompt Engineering`
 
@@ -92,17 +74,11 @@ A weekly **Concept Radar** now looks for reusable technical terms in a 14-day Ha
 
 *Predictions before lights out. No hindsight upgrades.*
 
-A personal machine learning project for predicting whether each Formula 1 driver will finish in the top 10.
+A personal ML project predicting whether each Formula 1 driver will finish in the top 10. The goal is to commit probabilities before each race, then evaluate them after the chequered flag.
 
-The goal is to commit probabilities before each race, then track how well they hold up once the chequered flag falls.
+I have built the historical data pipeline, leakage checks, baselines, and **validation over expanding time windows**. Adding form over the previous five races improved accuracy in the 2022 and 2023 validation seasons but reduced it in 2024. That mixed result does not establish a final feature choice.
 
-So far, I have built the historical data pipeline, leakage checks, temporal evaluation, simple baselines, and the first feature experiments.
-
-An initial test found that adding recent five race form did not improve accuracy over starting grid position alone. I have since moved model selection to **validation over expanding time windows** so future experiments do not rely repeatedly on the same historical holdout.
-
-In those walk-forward comparisons, adding recent form improved accuracy in the 2022 and 2023 validation seasons but reduced it in 2024. That mixed result does not support a final feature choice or a general claim that recent form is uninformative.
-
-The next major step is prospective evaluation: committing probabilities before each race and tracking their calibration against actual results across the season.
+Next is prospective evaluation: committing predictions before races and tracking their calibration against actual results.
 
 `Python` `pandas` `scikit-learn` `Machine Learning` `Model Evaluation`
 
@@ -145,6 +121,6 @@ Outside of code, I'm mostly powered by **music and coffee**. My playlists change
 
 I'm fairly introverted, but I genuinely enjoy talking to people over shared interests, whether that's RAG architecture, an annoying FastAPI edge case, ML experiments, AI system design decisions, or a playlist you've had on repeat.
 
-Feel free to open a **Discussion** or drop an **Issue** in one of my repos.
+Feel free to [open an issue on this profile repository](https://github.com/liminal-cipher/liminal-cipher/issues/new).
 
 **Current status:** 🧠 Looking for my next role in AI/ML Engineering
