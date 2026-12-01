@@ -22,7 +22,7 @@ Six months. Three team projects. An unhealthy number of Azure deployments.
 
 A content moderation service that evaluates text and images, then chooses **normal publishing, a nudge, or a block** based on risk.
 
-As **Team Lead and Dev Lead**, I built the **Decision Engine** combining text and image risk signals. I also contributed to the FastAPI backend, pseudo-labelling pipeline, and classical ML approach.
+As **Team Lead and Dev Lead**, I built the **Decision Engine** combining text and image risk signals. I also contributed to the FastAPI backend and pseudo-labelling pipeline, and interpreted the KcELECTRA controlled experiments.
 
 On the same human test set, KcELECTRA trained on 6,316 human-labelled examples reached **0.739 hate F1**; adding all 371,459 pseudo-labelled examples reduced it to **0.589**. The controlled experiments suggested that label quality and noise were likely bottlenecks under those conditions.
 
@@ -36,11 +36,11 @@ We deployed **TF-IDF + ComplementNB**, balancing accuracy, latency, and delivery
 
 An AI moving assistant offering **personalised guidance** for Korean moving procedures using statutes and public agency information.
 
-I led the team, designed the architecture and RAG pipeline, and built **three Azure AI Search indexes** with parallel hybrid search. The design combined LLM-assisted retrieval and structuring with deterministic Python logic for deadlines and required items.
+I led the team, designed the architecture and RAG pipeline, and built the **Azure AI Search indexes** for statutes and public guides, queried in parallel with hybrid search. The design combined LLM-assisted retrieval and structuring with deterministic Python rules that guaranteed required checklist items.
 
 > **Use LLMs where flexibility helps. Keep deterministic logic where correctness matters.**
 
-The **30-query benchmark on 20 April 2026** reached **96.9% mean recall with 0 predefined must-not violations**. Citation coverage and deadline accuracy were separate metrics and remained imperfect. A later optimisation bypassed LLM calls and search for requests without free text.
+A **30-query benchmark on 20 April 2026** reached **96.9% mean recall of expected checklist items with 0 predefined must-not violations**. Citation coverage and deadline accuracy were separate metrics and remained imperfect; at that stage, the LLM still proposed deadline day counts. A later optimisation served requests without free text from deterministic rules alone, bypassing LLM calls and search.
 
 `Python` `FastAPI` `Azure OpenAI` `Azure AI Search` `Document Intelligence` `RAG`
 
@@ -50,9 +50,9 @@ The **30-query benchmark on 20 April 2026** reached **96.9% mean recall with 0 p
 
 A 3D spatial learning service that turns study materials into a first-person mind palace using **GraphRAG**.
 
-I built the **GraphRAG backend and live orchestrator** connecting upload, preprocessing, indexing, Palace generation, and RAG serving. Long-running indexing used persistent job state in **Cosmos DB**, artefacts in **Blob Storage**, and separate subprocesses for heavy stages, with job state surviving application restarts.
+I built the **GraphRAG backend and live orchestrator** connecting upload, preprocessing, indexing, Palace generation, and RAG serving. Long-running jobs kept their records in **Cosmos DB** across application restarts, stored artefacts in **Blob Storage**, and ran heavy stages in separate subprocesses.
 
-I also ran indexing experiments and model sweeps, added token and cost tracking, and maintained reproducible golden snapshots. The final Korean history snapshot contained **357 entities**, with cached builds verified to reproduce exactly at the byte level.
+I also ran indexing experiments and model sweeps, added token and cost tracking, and maintained reproducible golden snapshots. The final Korean history snapshot contained **357 entities**, and cached Palace builds reproduced the golden output field for field, excluding timestamps.
 
 `Python` `FastAPI` `Microsoft GraphRAG` `Azure OpenAI` `Cosmos DB` `Blob Storage` `LLMOps`
 
@@ -64,11 +64,11 @@ I also ran indexing experiments and model sweeps, added token and cost tracking,
 
 A personal AI news pipeline sending **two news items and one paper every morning**. Each item takes one reader through three lenses: **Everyone**, **Developers**, and **Researchers**, from plain context to implementation details and research questions.
 
-It runs on **GitHub Actions**, uses Gemini for selection and interpretation, and checks output constraints with deterministic rules, regenerating an interpretation once if needed. Delivered digests are saved as Markdown.
+It runs on **GitHub Actions**. An LLM, configurable between Gemini and Groq, selects the news items and writes the interpretations; the paper is the most-upvoted Hugging Face Daily Paper. Deterministic rules check output constraints, regenerating an interpretation once if needed. Delivered digests are saved as Markdown.
 
 A weekly **Concept Radar** identifies reusable technical terms from sampled news sources and delivered digests, checks supporting articles, and suppresses recently delivered terms. Its findings describe those sampled sources, not industry-wide trends.
 
-`Python` `Gemini API` `GitHub Actions` `Prompt Engineering`
+`Python` `Gemini API` `Groq API` `GitHub Actions` `Prompt Engineering`
 
 ### [We Are Checking](https://github.com/liminal-cipher/we-are-checking) *(In Progress)*
 
