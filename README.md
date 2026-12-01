@@ -1,5 +1,5 @@
 <p align="center">
-<img src="avatar.png" width="150" />
+<img src="https://github.com/liminal-cipher.png?size=460" width="150" />
 </p>
 
 # Hey, I'm liminal-cipher. 👋
